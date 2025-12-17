@@ -14,6 +14,23 @@ class TaskController extends Controller
         $this->apiService = $apiService;
     }
 
+    public function index()
+    {
+        // Asumo que su ApiService tiene un método para obtener todas las tareas
+        $response = $this->apiService->getTasks(); 
+
+        // Manejo de errores de la API
+        if (!isset($response['data'])) {
+            // Si hay un error, redirigir con un mensaje de error
+            return back()->withErrors(['error' => $response['message'] ?? 'Error al cargar las tareas.']);
+        }
+
+        // Devolver la vista con la lista de tareas
+        return view('tasks.index', [
+            'tasks' => $response['data']
+        ]);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -55,6 +72,7 @@ class TaskController extends Controller
     public function destroy($id)
     {
         $deleted = $this->apiService->deleteTask($id);
+        //dd($deleted);
 
         if ($deleted) {
             return redirect()->back()->with('success', 'Tarea eliminada exitosamente');
@@ -66,8 +84,9 @@ class TaskController extends Controller
     public function toggleComplete($id)
     {
         $task = $this->apiService->getTask($id);
-        
+        //dd($id);
         if (isset($task['data'])) {
+            
             $data = [
                 'title' => $task['data']['title'],
                 'is_completed' => !$task['data']['is_completed'],

@@ -56,9 +56,9 @@ class AuthController extends Controller
 
         $response = $this->apiService->register($request->only('name', 'email', 'password', 'password_confirmation'));
 
-        if (isset($response['access_token'])) {
-            Session::put('api_token', $response['access_token']);
-            Session::put('user', $response['user']);
+        if (isset($response['data']['token'])) {
+            Session::put('api_token', $response['data']['token']);
+            Session::put('user', $response['data']['user']);
             return redirect()->route('dashboard')->with('success', 'Cuenta creada exitosamente!');
         }
 
@@ -67,8 +67,9 @@ class AuthController extends Controller
 
     public function logout()
     {
+        //dd($this->apiService->logout());
         $this->apiService->logout();
         Session::flush();
-        return redirect()->route('login')->with('success', 'Sesión cerrada exitosamente');
+        return redirect()->route('auth.login')->with('success', 'Sesión cerrada exitosamente');
     }
 }

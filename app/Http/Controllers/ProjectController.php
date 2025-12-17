@@ -28,15 +28,18 @@ class ProjectController extends Controller
         //dd($id);
         $project = $this->apiService->getProject($id);
         $tasks = $this->apiService->getTasks();
+        //dd($tasks["data"]);
         
         // Filtrar tareas del proyecto
         if (isset($tasks['data'])) {
-            $projectTasks = array_filter($tasks['data'], function($task) use ($id) {
+            //dd($tasks['data']["data"]);
+            $projectTasks = array_filter($tasks['data']["data"], function($task) use ($id) {
                 return $task['projects_id'] == $id;
             });
         } else {
             $projectTasks = [];
         }
+        //dd($projectTasks);
         
         return view('projects.show', compact('project', 'projectTasks'));
     }
@@ -92,6 +95,7 @@ class ProjectController extends Controller
 
     public function destroy($id)
     {
+        //dd($id);
         $deleted = $this->apiService->deleteProject($id);
 
         if ($deleted) {
